@@ -43,6 +43,7 @@ VERSION_STATUSES = (
     "deleted",
 )
 JOB_STATUSES = ("queued", "running", "succeeded", "failed")
+USAGE_KINDS = ("embed", "answer", "rerank", "classify", "summary", "prompt_test")
 MESSAGE_STATUSES = ("answered", "insufficient_evidence", "refused", "error")
 
 
@@ -469,7 +470,7 @@ class UsageRecord(Base):
     cost_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = _ts()
     __table_args__ = (
-        CheckConstraint(_in("kind", ("embed", "answer", "rerank")), name="kind"),
+        CheckConstraint(_in("kind", USAGE_KINDS), name="kind"),
         Index("ix_usage_records_workspace_created", "workspace_id", "created_at"),
     )
 
@@ -632,3 +633,55 @@ class Appointment(Base):
         ),
         Index("ix_appointments_workspace_patient", "workspace_id", "patient_id"),
     )
+
+
+PROMPT_STATUSES = ("draft", "active", "retired")
+
+
+class PromptVersion(Base):
+    """One version of a named prompt for a practice. Only one version per name is active."""
+
+    __tablename__ = "prompt_versions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    variables: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    required_phrases: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    change_note: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="draft")
+    created_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = _ts()
+    activated_at: Mapped[datetime | None] = _ts(nullable=True)
+    __table_args__ = (
+        CheckConstraint(_in("status", PROMPT_STATUSES), name="status"),
+        UniqueConstraint("workspace_id", "name", "version", name="uq_prompt_versions_name_version"),
+        Index(
+            "uq_prompt_versions_one_active",
+            "workspace_id",
+            "name",
+            unique=True,
+            postgresql_where=sa_text("status = 'active'"),
+        ),
+    )
+
+
+class PromptTestRun(Base):
+    __tablename__ = "prompt_test_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    prompt_version_id: Mapped[int] = mapped_column(
+        ForeignKey("prompt_versions.id", ondelete="CASCADE")
+    )
+    passed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    model: Mapped[str] = mapped_column(String(160), nullable=False)
+    results: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = _ts()
+    __table_args__ = (Index("ix_prompt_test_runs_version", "prompt_version_id"),)

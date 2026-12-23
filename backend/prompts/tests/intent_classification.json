@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {"message": "i wanna come in and see someone about my knee next week", "expect_intent": "book_appointment"},
+    {"message": "the surgery sent me a text saying to ring about my bloods", "expect_intent": "test_results"},
+    {"message": "do you do the jabs for travelling abroad", "expect_intent": "general_info"},
+    {"message": "need my inhaler again pls", "expect_intent": "prescription"},
+    {"message": "gibberish qwerty", "expect_intent": "unknown"}
+  ]
+}

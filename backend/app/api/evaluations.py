@@ -228,7 +228,7 @@ class RunIn(BaseModel):
     index_config_id: int | None = None
     top_k: int = Field(default=5, ge=1, le=20)
     rerank_provider: Literal["none", "voyage"] = "none"
-    answer_provider: Literal["extractive", "anthropic"] = "extractive"
+    answer_provider: Literal["extractive", "anthropic", "llm"] = "extractive"
     min_retrieval_score: float | None = Field(default=None, ge=0.0, le=1.0)
 
 

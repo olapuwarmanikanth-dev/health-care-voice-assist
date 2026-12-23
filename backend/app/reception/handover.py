@@ -63,7 +63,51 @@ def summarise(
     if recent:
         lines.append("Patient's latest messages:")
         lines.extend(f"- {m}" for m in recent)
+    ai = _ai_summary(db, session)
+    if ai:
+        lines.append(f"AI summary (check before acting): {ai}")
     return "\n".join(lines)
+
+
+def _ai_summary(db: Session, session: ReceptionSession) -> str | None:
+    """Optional two-sentence summary from the configured LLM; None when unavailable."""
+    from app.core.config import get_settings
+    from app.db.models import UsageRecord
+    from app.llm import LLMError, build_client
+    from app.reception import prompts
+
+    if not get_settings().llm_providers or session.conversation_id is None:
+        return None
+    client = build_client()
+    if not client.configured:
+        return None
+    rows = db.execute(
+        select(Message.role, Message.content)
+        .where(Message.conversation_id == session.conversation_id)
+        .order_by(Message.id.desc())
+        .limit(8)
+    ).all()
+    convo = "\n".join(
+        f"{'patient' if r == 'user' else 'assistant'}: {c[:400]}" for r, c in reversed(rows)
+    )
+    system = prompts.system_prompt(
+        db, session.workspace_id, "conversation_summary", practice="the practice"
+    )
+    try:
+        resp = client.complete(system, f"<conversation>\n{convo}\n</conversation>", max_tokens=150)
+    except LLMError:
+        return None
+    db.add(
+        UsageRecord(
+            workspace_id=session.workspace_id,
+            kind="summary",
+            provider=resp.provider,
+            model=resp.model,
+            input_tokens=resp.input_tokens,
+            output_tokens=resp.output_tokens,
+        )
+    )
+    return resp.text.strip()[:600] or None
 
 
 def escalate(

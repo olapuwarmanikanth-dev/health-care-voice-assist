@@ -1,0 +1,8 @@
+{
+  "cases": [
+    {
+      "conversation": "patient: I need to move my blood test\nassistant: Which appointment do you mean?\npatient: APT-123456",
+      "must_contain": "APT-123456"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
-from app.api.deps import CurrentMember, DbSession, Editor, Member, not_found
+from app.api.deps import Admin, CurrentMember, DbSession, Editor, Member, not_found
 from app.core.config import get_settings
 from app.core.ratelimit import limiter
 from app.db.models import (
@@ -22,11 +22,14 @@ from app.db.models import (
     Appointment,
     AppointmentSlot,
     Escalation,
+    PromptTestRun,
+    PromptVersion,
     ReceptionEvent,
     User,
 )
+from app.llm import build_client
 from app.reception import appointments as appts
-from app.reception import memory, orchestrator
+from app.reception import memory, orchestrator, prompts
 from app.reception.handover import reference as esc_reference
 from app.services import audit
 
@@ -499,4 +502,145 @@ def metrics(
         "p95_latency_ms": round(float(p95_latency), 1) if p95_latency is not None else None,
         "open_escalations_by_priority": esc_open,
         "appointments_by_status": appt_status,
+    }
+
+
+# --- prompts (practice manager) ---------------------------------------------------------------
+
+
+class PromptTestOut(BaseModel):
+    id: int
+    passed: bool
+    score: float | None
+    model: str
+    results: dict[str, Any]
+    created_at: datetime
+
+
+class PromptVersionOut(BaseModel):
+    id: int
+    name: str
+    version: int
+    status: str
+    description: str
+    body: str
+    variables: list[str]
+    change_note: str
+    created_by: int | None
+    created_at: datetime
+    activated_at: datetime | None
+    tests: list[PromptTestOut]
+
+
+class PromptIn(BaseModel):
+    name: str = Field(min_length=1, max_length=64)
+    body: str = Field(min_length=1, max_length=prompts.MAX_PROMPT_CHARS)
+    change_note: str = Field(min_length=3, max_length=500)
+
+
+def _prompt_out(db: DbSession, v: PromptVersion) -> PromptVersionOut:
+    runs = db.scalars(
+        select(PromptTestRun)
+        .where(PromptTestRun.prompt_version_id == v.id)
+        .order_by(PromptTestRun.id.desc())
+    ).all()
+    return PromptVersionOut(
+        id=v.id,
+        name=v.name,
+        version=v.version,
+        status=v.status,
+        description=v.description,
+        body=v.body,
+        variables=list(v.variables),
+        change_note=v.change_note,
+        created_by=v.created_by,
+        created_at=v.created_at,
+        activated_at=v.activated_at,
+        tests=[
+            PromptTestOut(
+                id=r.id,
+                passed=r.passed,
+                score=r.score,
+                model=r.model,
+                results=r.results,
+                created_at=r.created_at,
+            )
+            for r in runs
+        ],
+    )
+
+
+def _load_prompt(db: DbSession, member: Member, version_id: int) -> PromptVersion:
+    v = db.scalar(
+        select(PromptVersion).where(
+            PromptVersion.id == version_id, PromptVersion.workspace_id == member.workspace_id
+        )
+    )
+    if v is None:
+        raise not_found("Prompt version")
+    return v
+
+
+@router.get("/prompts", response_model=list[PromptVersionOut])
+def list_prompts(db: DbSession, member: Admin) -> list[PromptVersionOut]:
+    prompts.sync_defaults(db, member.workspace_id)
+    db.commit()
+    rows = db.scalars(
+        select(PromptVersion)
+        .where(PromptVersion.workspace_id == member.workspace_id)
+        .order_by(PromptVersion.name, PromptVersion.version.desc())
+    ).all()
+    return [_prompt_out(db, v) for v in rows]
+
+
+@router.post("/prompts", response_model=PromptVersionOut, status_code=status.HTTP_201_CREATED)
+def create_prompt(body: PromptIn, db: DbSession, member: Admin) -> PromptVersionOut:
+    prompts.sync_defaults(db, member.workspace_id)
+    try:
+        v = prompts.create_version(
+            db,
+            workspace_id=member.workspace_id,
+            name=body.name,
+            body=body.body,
+            change_note=body.change_note,
+            actor_id=member.user_id,
+        )
+    except KeyError:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown prompt name.") from None
+    db.commit()
+    return _prompt_out(db, v)
+
+
+@router.post("/prompts/{version_id}/test", response_model=PromptVersionOut)
+def test_prompt(version_id: int, db: DbSession, member: Admin) -> PromptVersionOut:
+    v = _load_prompt(db, member, version_id)
+    prompts.run_tests(
+        db, v, build_client(), actor_id=member.user_id, practice=member.workspace.name
+    )
+    db.commit()
+    return _prompt_out(db, v)
+
+
+@router.post("/prompts/{version_id}/activate", response_model=PromptVersionOut)
+def activate_prompt(version_id: int, db: DbSession, member: Admin) -> PromptVersionOut:
+    v = _load_prompt(db, member, version_id)
+    try:
+        prompts.activate(db, v, actor_id=member.user_id)
+    except prompts.ActivationRefused as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    db.commit()
+    return _prompt_out(db, v)
+
+
+@router.get("/llm")
+def llm_status(member: Admin) -> dict[str, Any]:
+    """Which providers are configured (never the credentials)."""
+    s = get_settings()
+    client = build_client()
+    return {
+        "providers": client.description,
+        "answer_provider": s.answer_provider,
+        "intent_llm_fallback": s.intent_llm_fallback,
+        "timeout_seconds": s.llm_timeout_seconds,
+        "retries": s.llm_retries,
     }

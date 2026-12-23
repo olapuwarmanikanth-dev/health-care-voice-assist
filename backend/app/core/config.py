@@ -69,7 +69,7 @@ class Settings(BaseSettings):
     min_retrieval_score: float = Field(default=0.12, ge=0.0, le=1.0)
 
     # Answering
-    answer_provider: Literal["extractive", "anthropic"] = "extractive"
+    answer_provider: Literal["extractive", "anthropic", "llm"] = "extractive"
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-opus-5-5"
     anthropic_max_tokens: int = Field(default=2048, ge=256, le=16000)
@@ -95,6 +95,21 @@ class Settings(BaseSettings):
     reception_max_message_chars: int = Field(default=1000, ge=10, le=5000)
     reception_per_minute: int = Field(default=30, ge=1, le=1000)
     booking_horizon_days: int = Field(default=14, ge=1, le=90)
+
+    # Provider-independent LLM layer (app/llm.py). Empty list = no model; everything still
+    # works with the deterministic rules and the extractive answerer.
+    llm_providers: list[Literal["ollama", "openai_compatible"]] = []
+    llm_timeout_seconds: float = Field(default=30, gt=0, le=600)
+    llm_retries: int = Field(default=1, ge=0, le=5)
+    llm_max_tokens: int = Field(default=700, ge=64, le=8000)
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:1.5b"
+    openai_base_url: str | None = None
+    openai_api_key: SecretStr | None = None
+    openai_model: str | None = None
+    openai_api_key_header: str = "Authorization"  # Azure OpenAI: "api-key"
+    openai_api_version: str | None = None  # Azure OpenAI: e.g. "2024-10-21"
+    intent_llm_fallback: bool = False  # ask the model only when the rules are unsure
 
     @field_validator("database_url", "test_database_url")
     @classmethod

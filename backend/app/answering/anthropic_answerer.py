@@ -168,4 +168,8 @@ def get_answerer(settings: Settings, provider: str | None = None) -> Any:
     provider = provider or settings.answer_provider
     if provider == "anthropic":
         return AnthropicAnswerer(settings)
+    if provider == "llm":
+        from app.answering.llm_answerer import LLMAnswerer
+
+        return LLMAnswerer()
     return ExtractiveAnswerer()

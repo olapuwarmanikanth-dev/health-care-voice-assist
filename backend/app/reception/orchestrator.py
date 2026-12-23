@@ -16,9 +16,18 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Appointment, AppointmentSlot, Message, ReceptionEvent, ReceptionSession
+from app.core.config import get_settings
+from app.db.models import (
+    Appointment,
+    AppointmentSlot,
+    Message,
+    ReceptionEvent,
+    ReceptionSession,
+    UsageRecord,
+)
+from app.llm import LLMError, build_client
 from app.reception import appointments as appts
-from app.reception import handover, intents, memory, safety
+from app.reception import handover, intents, memory, prompts, safety
 from app.reception.texts import DEPARTMENT_NAMES, PRIORITY_NAMES, STATUS_NAMES, name, t
 from app.services.chat import AskOptions, ask
 
@@ -164,6 +173,8 @@ def _route(ctx: Context, text: str) -> Reply:
         _add_message(ctx.db, ctx.session, "user", text)
         return _continue_flow(ctx, text, result)
 
+    if not result.confident and not flow:
+        result = _llm_intent(ctx, text, result)
     if not result.confident:
         _add_message(ctx.db, ctx.session, "user", text)
         tries = int(ctx.state.get("clarify", 0)) + 1
@@ -251,6 +262,20 @@ def _handover(ctx: Context, reason: str, result: intents.IntentResult, prefix: s
 
 
 def _information(ctx: Context, text: str, result: intents.IntentResult) -> Reply:
+    answerer = None
+    if get_settings().answer_provider == "llm":
+        from app.answering.llm_answerer import LLMAnswerer
+
+        # The practice's active prompts; claims are written in the patient's language.
+        answerer = LLMAnswerer(
+            system=prompts.system_prompt(
+                ctx.db,
+                ctx.workspace.id,
+                "information_answer",
+                practice=ctx.workspace.name,
+                language=ctx.language,
+            )
+        )
     out = ask(
         ctx.db,
         workspace=ctx.workspace,
@@ -259,9 +284,11 @@ def _information(ctx: Context, text: str, result: intents.IntentResult) -> Reply
         conversation=_conversation(ctx),
         question=text,
         options=AskOptions(),
+        answerer=answerer,
     )
     if out.status == "answered" and out.answer.strip():
-        body = t("info_language_note", ctx.language) + out.answer
+        note = "" if answerer is not None else t("info_language_note", ctx.language)
+        body = note + out.answer
         return _reply(ctx, body, "info", result.intent, result.confidence, citations=out.citations)
     return _handover(ctx, "no_evidence", result, prefix=t("no_evidence", ctx.language))
 
@@ -552,4 +579,47 @@ def find_appointment(db: Session, workspace_id: int, appointment_id: int) -> App
         select(Appointment).where(
             Appointment.id == appointment_id, Appointment.workspace_id == workspace_id
         )
+    )
+
+
+def _llm_intent(ctx: Context, text: str, result: intents.IntentResult) -> intents.IntentResult:
+    """Ask the model only when the rules are unsure, and accept only a valid, confident answer.
+
+    Safety has already run; the model can never choose a safety outcome, and on any error the
+    rules' result stands.
+    """
+    if not get_settings().intent_llm_fallback:
+        return result
+    client = build_client()
+    if not client.configured:
+        return result
+    system = prompts.system_prompt(
+        ctx.db,
+        ctx.workspace.id,
+        "intent_classification",
+        practice=ctx.workspace.name,
+        intents=", ".join(intents.INTENTS),
+    )
+    try:
+        resp = client.complete(
+            system, f"<message>{text}</message>", schema=prompts.INTENT_SCHEMA, max_tokens=60
+        )
+        data = resp.json()
+        intent, confidence = str(data["intent"]), float(data["confidence"])
+    except (LLMError, KeyError, TypeError, ValueError):
+        return result
+    ctx.db.add(
+        UsageRecord(
+            workspace_id=ctx.workspace.id,
+            kind="classify",
+            provider=resp.provider,
+            model=resp.model,
+            input_tokens=resp.input_tokens,
+            output_tokens=resp.output_tokens,
+        )
+    )
+    if intent not in intents.INTENTS or intent == "unknown" or confidence < 0.6:
+        return result
+    return intents.IntentResult(
+        intent, round(min(confidence, 0.9), 3), ["llm"], result.entities, result.scores
     )
