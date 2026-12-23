@@ -114,7 +114,7 @@ Last local run, 2026-12-23:
 - `alembic check`: no drift.
 - frontend: **28 passed**; lint, typecheck and build clean.
 
-The Playwright end-to-end suite was updated for the new home page but **was not re-run** in this change. See [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
+In GitHub Actions, the Playwright end-to-end suite (5 tests, desktop and phone, real API, worker and database) and the Docker compose smoke test pass. They caught a real bug that the unit tests missed: the patient chat page crashed in Chrome. It was fixed before release. See [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
 
 ## Documentation
 

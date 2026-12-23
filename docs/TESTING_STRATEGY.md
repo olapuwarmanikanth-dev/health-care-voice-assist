@@ -9,7 +9,7 @@
 | Evaluation floors | `test_reception_evaluation.py` (4) | The safety and intent metrics on the labelled sets stay at or above the measured values |
 | Security | `test_reception_security.py` (12) | Redaction, prompt-tag quoting, no text in events, cross-practice refusal, limits, retention |
 | Frontend | `frontend/src/test/*.test.tsx` (28 with vitest) | Emergency banner, Telugu switch, quick replies, delete, voice consent and unsupported message, desk actions, the "no data yet" state, the activation 409 message, role hiding |
-| End to end | `frontend/e2e/knowledge.spec.ts` (Playwright) | The original platform journeys against the real stack. **Updated for the new home page, not re-run in this change** |
+| End to end | `frontend/e2e/knowledge.spec.ts` (Playwright) | The platform journeys against the real stack, including signing in to the reception assistant home page, on desktop and phone. They pass in CI. In a real browser they caught a crash that jsdom could not show: Chrome's `scrollIntoView` returns a Promise, and an effect returned it |
 
 ## Evaluation sets (all synthetic)
 
