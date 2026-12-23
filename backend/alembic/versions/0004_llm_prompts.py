@@ -47,7 +47,10 @@ def upgrade() -> None:
         sa.Column("change_note", sa.String(500), nullable=False),
         sa.Column("status", sa.String(16), nullable=False),
         sa.Column(
-            "created_by", sa.Integer(), sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+            "created_by",
+            sa.Integer(),
+            sa.ForeignKey("users.id", ondelete="SET NULL"),
+            nullable=True,
         ),
         sa.Column("created_at", TS, nullable=False),
         sa.Column("activated_at", TS, nullable=True),
@@ -79,7 +82,10 @@ def upgrade() -> None:
         sa.Column("model", sa.String(160), nullable=False),
         sa.Column("results", JSONB, nullable=False),
         sa.Column(
-            "created_by", sa.Integer(), sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+            "created_by",
+            sa.Integer(),
+            sa.ForeignKey("users.id", ondelete="SET NULL"),
+            nullable=True,
         ),
         sa.Column("created_at", TS, nullable=False),
     )

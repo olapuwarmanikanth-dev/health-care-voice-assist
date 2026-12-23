@@ -23,7 +23,9 @@ TS = sa.DateTime(timezone=True)
 
 
 def _fk(column: str, target: str, ondelete: str, nullable: bool = False) -> sa.Column:
-    return sa.Column(column, sa.Integer(), sa.ForeignKey(target, ondelete=ondelete), nullable=nullable)
+    return sa.Column(
+        column, sa.Integer(), sa.ForeignKey(target, ondelete=ondelete), nullable=nullable
+    )
 
 
 def upgrade() -> None:
@@ -38,7 +40,9 @@ def upgrade() -> None:
         sa.Column("created_at", TS, nullable=False),
         sa.Column("updated_at", TS, nullable=False),
         sa.Column("expires_at", TS, nullable=False),
-        sa.CheckConstraint("language IN ('en', 'hi', 'te')", name=op.f("ck_reception_sessions_language")),
+        sa.CheckConstraint(
+            "language IN ('en', 'hi', 'te')", name=op.f("ck_reception_sessions_language")
+        ),
     )
     op.create_index(
         "ix_reception_sessions_workspace_user", "reception_sessions", ["workspace_id", "user_id"]
@@ -58,7 +62,9 @@ def upgrade() -> None:
         sa.Column("outcome", sa.String(32), nullable=False),
         sa.Column("latency_ms", sa.Integer(), nullable=False),
         sa.Column("created_at", TS, nullable=False),
-        sa.CheckConstraint("channel IN ('text', 'voice')", name=op.f("ck_reception_events_channel")),
+        sa.CheckConstraint(
+            "channel IN ('text', 'voice')", name=op.f("ck_reception_events_channel")
+        ),
     )
     op.create_index(
         "ix_reception_events_workspace_created", "reception_events", ["workspace_id", "created_at"]
@@ -106,7 +112,9 @@ def upgrade() -> None:
             "department IN ('gp', 'nurse', 'blood_test', 'pharmacist')",
             name=op.f("ck_appointment_slots_department"),
         ),
-        sa.CheckConstraint("duration_min BETWEEN 5 AND 120", name=op.f("ck_appointment_slots_duration")),
+        sa.CheckConstraint(
+            "duration_min BETWEEN 5 AND 120", name=op.f("ck_appointment_slots_duration")
+        ),
         sa.UniqueConstraint(
             "workspace_id", "clinician", "starts_at", name=op.f("uq_slot_clinician_time")
         ),

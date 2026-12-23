@@ -13,6 +13,9 @@ async function login(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
+  // The home page is now the reception assistant; the knowledge search moved to /ask.
+  await expect(page.getByRole("heading", { name: "Reception assistant" })).toBeVisible();
+  await page.getByRole("link", { name: "Knowledge search", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ask the knowledge base" })).toBeVisible();
 }
 
@@ -83,7 +86,7 @@ test("editor: upload → indexed → answer cites it → re-index → delete rem
   await page.getByRole("button", { name: "Upload", exact: true }).click();
   await expect(page.getByRole("alert")).toBeVisible();
 
-  await page.getByRole("link", { name: "Ask", exact: true }).click();
+  await page.getByRole("link", { name: "Knowledge search", exact: true }).click();
   const turn = await ask(page, CANTEEN_Q);
   await expect(turn.getByRole("list", { name: "Answer" })).toContainText("07:30");
   await expect(turn.getByRole("link", { name: /Source 1: Canteen Guide/ })).toBeVisible();
@@ -103,7 +106,7 @@ test("editor: upload → indexed → answer cites it → re-index → delete rem
   await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Canteen Guide" })).toBeHidden();
 
-  await page.getByRole("link", { name: "Ask", exact: true }).click();
+  await page.getByRole("link", { name: "Knowledge search", exact: true }).click();
   const after = await ask(page, CANTEEN_Q);
   await expect(after.getByText("Not enough evidence to answer.")).toBeVisible();
   await logout(page);
