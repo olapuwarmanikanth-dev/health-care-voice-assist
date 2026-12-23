@@ -340,3 +340,119 @@ export interface EvalResult {
 export interface EvalRunDetail extends EvalRun {
   results: EvalResult[];
 }
+
+// --- CareDesk receptionist ------------------------------------------------------------------
+
+export type Lang = "en" | "hi" | "te";
+
+export interface ReceptionCitation {
+  marker: number;
+  document_id: number | null;
+  document_title: string;
+  page_number: number | null;
+  excerpt: string;
+}
+
+export interface ReceptionReply {
+  session_id: number;
+  language: Lang;
+  text: string;
+  kind: "safety" | "declined" | "clarify" | "handover" | "info" | "appointment" | "greeting";
+  intent: string;
+  confidence: number;
+  safety_level: string;
+  citations: ReceptionCitation[];
+  escalation: string | null;
+  appointment: string | null;
+  choices: string[];
+}
+
+export interface Appointment {
+  id: number;
+  reference: string;
+  status: "requested" | "confirmed" | "rejected" | "cancelled";
+  department: string;
+  clinician: string;
+  starts_at: string;
+  patient: string | null;
+  decision_note: string | null;
+  created_at: string;
+}
+
+export interface Slot {
+  id: number;
+  department: string;
+  clinician: string;
+  starts_at: string;
+  duration_min: number;
+  is_open: boolean;
+  booked_reference: string | null;
+}
+
+export interface EscalationItem {
+  id: number;
+  reference: string;
+  reason: string;
+  priority: "emergency" | "high" | "normal";
+  status: "open" | "in_progress" | "resolved";
+  summary: string;
+  patient: string | null;
+  assigned_to: number | null;
+  resolution_note: string | null;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface ReceptionMetrics {
+  days: number;
+  messages: number;
+  conversations: number;
+  by_outcome: Record<string, number>;
+  by_intent: Record<string, number>;
+  by_safety_level: Record<string, number>;
+  by_channel: Record<string, number>;
+  handover_rate: number | null;
+  clarification_rate: number | null;
+  answered_from_documents_rate: number | null;
+  avg_latency_ms: number | null;
+  p95_latency_ms: number | null;
+  open_escalations_by_priority: Record<string, number>;
+  appointments_by_status: Record<string, number>;
+}
+
+export interface PromptTest {
+  id: number;
+  passed: boolean;
+  score: number | null;
+  model: string;
+  results: { static: { check: string; passed: boolean; detail: unknown }[]; regression: { case: string; passed: boolean; got: unknown }[]; note: string | null };
+  created_at: string;
+}
+
+export interface PromptVersion {
+  id: number;
+  name: string;
+  version: number;
+  status: "draft" | "active" | "retired";
+  description: string;
+  body: string;
+  variables: string[];
+  change_note: string;
+  created_by: number | null;
+  created_at: string;
+  activated_at: string | null;
+  tests: PromptTest[];
+}
+
+export interface ReceptionEvalRun {
+  id: number;
+  dataset: string;
+  created_at: string;
+  metrics: {
+    cases: number;
+    safety: { recall: Record<string, number | null>; precision: Record<string, number | null>; false_alarm_rate: number | null };
+    intent: { cases: number; accuracy: number | null; confident_share: number | null };
+    latency_ms: { p50: number | null; p95: number | null };
+    misses: { id: string; kind: string; expected: string; got: string }[];
+  };
+}

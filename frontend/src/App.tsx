@@ -4,6 +4,7 @@ import type { Role } from "./api/types";
 import { useAuth } from "./auth/AuthContext";
 import { Layout } from "./components/Layout";
 import { Loading } from "./components/States";
+import { AiAdminPage } from "./pages/AiAdminPage";
 import { AskPage } from "./pages/AskPage";
 import { DocumentDetailPage } from "./pages/DocumentDetailPage";
 import { DocumentsPage } from "./pages/DocumentsPage";
@@ -11,6 +12,8 @@ import { EvaluationPage } from "./pages/EvaluationPage";
 import { FeedbackPage } from "./pages/FeedbackPage";
 import { JobsPage } from "./pages/JobsPage";
 import { LoginPage } from "./pages/LoginPage";
+import { ReceptionChatPage } from "./pages/ReceptionChatPage";
+import { ReceptionDeskPage } from "./pages/ReceptionDeskPage";
 import { SourcePage } from "./pages/SourcePage";
 import { UsagePage } from "./pages/UsagePage";
 import { WorkspacePage } from "./pages/WorkspacePage";
@@ -40,7 +43,24 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route index element={<AskPage />} />
+        <Route index element={<ReceptionChatPage />} />
+        <Route path="ask" element={<AskPage />} />
+        <Route
+          path="desk"
+          element={
+            <RequireRole roles={["admin", "editor"]}>
+              <ReceptionDeskPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="ai"
+          element={
+            <RequireRole roles={["admin"]}>
+              <AiAdminPage />
+            </RequireRole>
+          }
+        />
         <Route path="documents" element={<DocumentsPage />} />
         <Route path="documents/:id" element={<DocumentDetailPage />} />
         <Route path="documents/:id/pages/:page" element={<SourcePage />} />

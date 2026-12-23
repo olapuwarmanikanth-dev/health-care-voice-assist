@@ -205,3 +205,24 @@ h4 { font-size: 0.9rem; margin: 0.5rem 0 0.25rem; }
 .demo-option input { margin-top: 0.2rem; width: auto; }
 .demo-option.locked { cursor: not-allowed; opacity: 0.7; }
 .demo-tag { margin-left: 0.5rem; font-size: 0.75rem; border: 1px solid var(--border); border-radius: 999px; padding: 0 0.45rem; color: var(--muted); }
+
+/* CareDesk receptionist */
+.emergency-banner { margin: 0 0 1rem; padding: 0.6rem 0.8rem; border-radius: 6px; font-weight: 600; border-left: 4px solid var(--sev-critical, #c62828); background: color-mix(in srgb, var(--sev-critical, #c62828) 10%, transparent); }
+.chat-log { display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0; max-height: 55vh; overflow-y: auto; }
+.bubble { max-width: 80%; padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid var(--border, #ddd); }
+.bubble-text { margin: 0; white-space: pre-wrap; }
+.bubble-patient { align-self: flex-end; background: color-mix(in srgb, var(--accent, #1565c0) 10%, transparent); }
+.bubble-assistant { align-self: flex-start; }
+.bubble.kind-safety { border-left: 4px solid var(--sev-critical, #c62828); }
+.bubble.kind-handover { border-left: 4px solid var(--sev-warning, #ef6c00); }
+.bubble-sources { margin-top: 0.4rem; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.voice-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 0.75rem; }
+.voice-row .check { max-width: 40rem; }
+.inline { display: inline-flex; gap: 0.4rem; align-items: center; }
+.escalation { margin-bottom: 0.75rem; }
+.escalation.prio-emergency { border-left: 4px solid var(--sev-critical, #c62828); }
+.escalation.prio-high { border-left: 4px solid var(--sev-warning, #ef6c00); }
+.summary { white-space: pre-wrap; font-family: inherit; margin: 0.5rem 0; }
+.prompt { margin: 0.75rem 0; }
+.prompt textarea { width: 100%; font-family: ui-monospace, monospace; }

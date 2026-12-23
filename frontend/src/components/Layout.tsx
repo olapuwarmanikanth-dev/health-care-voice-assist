@@ -4,11 +4,14 @@ import type { Role } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 
 const LINKS: { to: string; label: string; roles?: Role[] }[] = [
-  { to: "/", label: "Ask" },
+  { to: "/", label: "Reception assistant" },
+  { to: "/desk", label: "Reception desk", roles: ["admin", "editor"] },
+  { to: "/ask", label: "Knowledge search" },
   { to: "/documents", label: "Documents" },
   { to: "/jobs", label: "Ingestion jobs", roles: ["admin", "editor"] },
   { to: "/feedback", label: "Feedback review", roles: ["admin"] },
-  { to: "/evaluation", label: "Evaluation", roles: ["admin"] },
+  { to: "/evaluation", label: "Answer evaluation", roles: ["admin"] },
+  { to: "/ai", label: "AI prompts & safety", roles: ["admin"] },
   { to: "/workspace", label: "Workspace & members", roles: ["admin"] },
   { to: "/usage", label: "Usage & audit", roles: ["admin"] },
 ];
@@ -31,7 +34,7 @@ export function Layout() {
         >
           Menu
         </button>
-        <span className="brand">Knowledge Assistant</span>
+        <span className="brand">CareDesk</span>
         <span className="topbar-user">
           {user && user.memberships.length > 1 ? (
             <select
@@ -62,7 +65,7 @@ export function Layout() {
             {l.label}
           </NavLink>
         ))}
-        <p className="nav-note">Portfolio demo · fictional sample documents · answers cite their sources</p>
+        <p className="nav-note">Portfolio demo · fictional practice and synthetic patients · not a medical device · in an emergency call 999</p>
       </nav>
       <main id="main" className="content" tabIndex={-1}>
         {user?.is_guest && (
@@ -73,7 +76,7 @@ export function Layout() {
         <Outlet key={user?.workspace_id} />
         <footer className="app-credit">
           Created and maintained by Manikanth Olapuwar ·{" "}
-          <a href="https://github.com/olapuwarmanikanth-dev/enterprise-rag-knowledge-platform">Source on GitHub</a> · MIT License
+          <a href="https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist">Source on GitHub</a> · MIT License
         </footer>
       </main>
     </div>

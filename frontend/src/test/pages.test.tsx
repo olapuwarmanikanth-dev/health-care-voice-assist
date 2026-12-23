@@ -140,7 +140,7 @@ describe("ask", () => {
   };
 
   it("shows the answer with a citation link to the highlighted source and the passages", async () => {
-    const calls = renderAt("/", "reader", routes);
+    const calls = renderAt("/ask", "reader", routes);
     await userEvent.type(await screen.findByLabelText("Question"), "What are the payment terms for vendors?");
     await userEvent.click(screen.getByRole("button", { name: "Ask" }));
     const answer = await screen.findByRole("list", { name: "Answer" });
@@ -157,7 +157,7 @@ describe("ask", () => {
   });
 
   it("explains an abstention instead of showing an answer", async () => {
-    renderAt("/", "reader", {
+    renderAt("/ask", "reader", {
       ...routes,
       "POST /api/v1/chat/query": {
         ...answered,
@@ -176,7 +176,7 @@ describe("ask", () => {
   });
 
   it("sends a report with a comment", async () => {
-    const calls = renderAt("/", "reader", routes);
+    const calls = renderAt("/ask", "reader", routes);
     await userEvent.type(await screen.findByLabelText("Question"), "terms?");
     await userEvent.click(screen.getByRole("button", { name: "Ask" }));
     await userEvent.click(await screen.findByRole("button", { name: "Report answer" }));
@@ -213,7 +213,7 @@ describe("ask", () => {
         },
       ],
     };
-    renderAt("/?c=5", "reader", {
+    renderAt("/ask?c=5", "reader", {
       "GET /api/v1/conversations": { items: [{ id: 5, title: "terms", created_at: "2026-12-14T10:00:00Z" }], total: 1 },
       "GET /api/v1/conversations/5": detail,
     });
@@ -315,7 +315,7 @@ describe("documents and roles", () => {
 
   it("redirects readers away from admin pages", async () => {
     renderAt("/usage", "reader", { "GET /api/v1/conversations": { items: [], total: 0 } });
-    expect(await screen.findByRole("heading", { name: "Ask the knowledge base" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Reception assistant" })).toBeInTheDocument();
   });
 
   it("admins see usage with the budget", async () => {
@@ -393,7 +393,7 @@ describe("evaluation", () => {
 
   it("is hidden from editors", async () => {
     renderAt("/evaluation", "editor", { "GET /api/v1/conversations": { items: [], total: 0 } });
-    expect(await screen.findByRole("heading", { name: "Ask the knowledge base" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Reception assistant" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Evaluation" })).toBeNull();
   });
 });
@@ -430,7 +430,7 @@ describe("guest demo", () => {
       return undefined;
     });
     render(
-      <MemoryRouter initialEntries={["/"]}>
+      <MemoryRouter initialEntries={["/ask"]}>
         <AuthProvider>
           <App />
         </AuthProvider>
