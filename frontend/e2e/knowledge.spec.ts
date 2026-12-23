@@ -15,7 +15,8 @@ async function login(page: Page, email: string) {
   await page.getByRole("button", { name: "Sign in" }).click();
   // The home page is now the reception assistant; the knowledge search moved to /ask.
   await expect(page.getByRole("heading", { name: "Reception assistant" })).toBeVisible();
-  await page.getByRole("link", { name: "Knowledge search", exact: true }).click();
+  // Go by URL: on a phone the navigation link is behind the Menu button.
+  await page.goto("/ask");
   await expect(page.getByRole("heading", { name: "Ask the knowledge base" })).toBeVisible();
 }
 
