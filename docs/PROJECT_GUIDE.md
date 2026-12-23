@@ -1,4 +1,6 @@
-# CareDesk AI Receptionist: project guide
+# Health Care Voice Assist: project guide
+
+*Code name inside the app: CareDesk AI Receptionist.*
 
 One page for anyone, technical or not: **what it does, how it works, every feature, and how to make your own copy for your requirements.** The technical details are in the [README](https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist#readme).
 
@@ -32,6 +34,7 @@ An AI receptionist for a fictional GP practice. Patients type or speak in Englis
 ## Try it
 
 - **No hosted demo.** Run it on your computer (below).
+- **Animated video guide:** [English](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=en) · [తెలుగు](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=te) · [हिन्दी](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=hi) · [தமிழ்](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=ta) · [ಕನ್ನಡ](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=kn)
 - **Run it yourself:** follow [the README](https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist#run-it-locally). All sample data is fictional.
 
 ## Make your own copy for your requirements

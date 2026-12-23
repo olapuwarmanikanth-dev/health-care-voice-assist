@@ -1,4 +1,6 @@
-# CareDesk AI Receptionist
+# Health Care Voice Assist
+
+**Health Care Voice Assist** (code name *CareDesk AI Receptionist*, the name shown inside the app) is a voice- and text-based AI receptionist for healthcare.
 
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![TypeScript](https://img.shields.io/badge/typescript-strict-blue)
@@ -17,6 +19,14 @@ CareDesk is an AI receptionist for a fictional GP practice. Patients can type or
 It is built on my [Enterprise RAG Knowledge Platform](https://github.com/olapuwarmanikanth-dev/enterprise-rag-knowledge-platform): the document ingestion, hybrid retrieval, citations, evaluation, roles and audit trail come from there.
 
 > **Not a medical device, and not certified.** This is a portfolio project. The practice "Riverside Health Centre", its staff and its patients are fictional, and every record is synthetic. It has had no clinical safety case (DCB0129/DCB0160), no DTAC assessment and no GDPR review. Do not use it with real patients. See [docs/HEALTHCARE_SAFETY.md](docs/HEALTHCARE_SAFETY.md) and [docs/GDPR_AND_DTAC_GAP_ANALYSIS.md](docs/GDPR_AND_DTAC_GAP_ANALYSIS.md).
+
+## ▶ Animated video guide
+
+<a href="https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=en"><img src="docs/guide/animated-guide.gif" width="720" alt="Animated guide to Health Care Voice Assist: how it works, a step-by-step tour, how to fit it to your requirements and how to get your own copy"></a>
+
+**Watch the full video in your language:** [English](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=en) · [తెలుగు](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=te) · [हिन्दी](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=hi) · [தமிழ்](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=ta) · [ಕನ್ನಡ](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=kn)
+
+The video covers what the project is, how it works, its features, how to try it, a step-by-step tour, how to fit it to your requirements, and how to get your own copy. You can switch the language at any time in the player. The preview above is in English, at double speed.
 
 ## What it does
 
