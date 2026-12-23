@@ -2,7 +2,7 @@
 
 *Code name inside the app: CareDesk AI Receptionist.*
 
-One page for anyone, technical or not: **what it does, how it works, every feature, and how to make your own copy for your requirements.** The technical details are in the [README](https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist#readme).
+One page for anyone, technical or not: **what it does, how it works, every feature, and how to make your own copy for your requirements.** The technical details are in the [README](https://github.com/olapuwarmanikanth-dev/health-care-voice-assist#readme).
 
 ## In one minute
 
@@ -35,14 +35,14 @@ An AI receptionist for a fictional GP practice. Patients type or speak in Englis
 
 - **No hosted demo.** Run it on your computer (below).
 - **Animated video guide:** [English](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=en) · [తెలుగు](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=te) · [हिन्दी](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=hi) · [தமிழ்](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=ta) · [ಕನ್ನಡ](https://olapuwarmanikanth-dev.github.io/project-guide/?p=healthvoice&lang=kn)
-- **Run it yourself:** follow [the README](https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist#run-it-locally). All sample data is fictional.
+- **Run it yourself:** follow [the README](https://github.com/olapuwarmanikanth-dev/health-care-voice-assist#run-it-locally). All sample data is fictional.
 
 ## Make your own copy for your requirements
 
 This app is not in the chat customizer yet, so copying it needs a developer.
 
-1. Fork or clone https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist.
-2. Run it locally ([README](https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist#run-it-locally)) and run its tests, so you know the starting point works.
+1. Fork or clone https://github.com/olapuwarmanikanth-dev/health-care-voice-assist.
+2. Run it locally ([README](https://github.com/olapuwarmanikanth-dev/health-care-voice-assist#run-it-locally)) and run its tests, so you know the starting point works.
 3. Change what you need:
 
 | Requirement | Where |

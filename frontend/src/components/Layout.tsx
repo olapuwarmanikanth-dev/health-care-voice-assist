@@ -76,7 +76,7 @@ export function Layout() {
         <Outlet key={user?.workspace_id} />
         <footer className="app-credit">
           Created and maintained by Manikanth Olapuwar ·{" "}
-          <a href="https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist">Source on GitHub</a> · MIT License
+          <a href="https://github.com/olapuwarmanikanth-dev/health-care-voice-assist">Source on GitHub</a> · MIT License
         </footer>
       </main>
     </div>

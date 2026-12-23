@@ -1,8 +1,8 @@
 {
-  "project_id": "caredesk-ai-receptionist",
-  "name": "CareDesk AI Receptionist",
+  "project_id": "health-care-voice-assist",
+  "name": "Health Care Voice Assist",
   "creator": "Manikanth Olapuwar",
-  "official_repository": "https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist",
+  "official_repository": "https://github.com/olapuwarmanikanth-dev/health-care-voice-assist",
   "version": "0.1.0",
   "first_published": "2026-12-23",
   "first_commit": "0ba142f33c03341c20b2767eb4563936f33dafc3",

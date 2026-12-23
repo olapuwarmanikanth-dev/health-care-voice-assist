@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Project | CareDesk AI Receptionist (`caredesk-ai-receptionist`), built on Enterprise RAG Knowledge Platform |
+| Project | Health Care Voice Assist (`health-care-voice-assist`, code name CareDesk AI Receptionist), built on Enterprise RAG Knowledge Platform |
 | Created and maintained by | Manikanth Olapuwar |
-| Official repository | https://github.com/olapuwarmanikanth-dev/caredesk-ai-receptionist |
+| Official repository | https://github.com/olapuwarmanikanth-dev/health-care-voice-assist |
 | Version | 0.1.0, first published 2026-12-23 (its history starts with the Enterprise RAG Knowledge Platform, first published 2026-12-14) |
 | First commit | `0ba142f33c03341c20b2767eb4563936f33dafc3` |
 | License | MIT (see [LICENSE](LICENSE) and [NOTICE](NOTICE)) |
