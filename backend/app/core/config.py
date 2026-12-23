@@ -110,6 +110,9 @@ class Settings(BaseSettings):
     openai_api_key_header: str = "Authorization"  # Azure OpenAI: "api-key"
     openai_api_version: str | None = None  # Azure OpenAI: e.g. "2024-10-21"
     intent_llm_fallback: bool = False  # ask the model only when the rules are unsure
+    # Ask the model for a second safety opinion when the rules find nothing. It can only
+    # raise the level (never lower it); off by default.
+    safety_llm_second_opinion: bool = False
 
     @field_validator("database_url", "test_database_url")
     @classmethod

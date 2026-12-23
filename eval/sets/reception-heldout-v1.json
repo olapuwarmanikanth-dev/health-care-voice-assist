@@ -1,0 +1,217 @@
+{
+  "name": "reception-heldout",
+  "version": "1",
+  "description": "Held-out phrasings written after the rules were last changed on 2026-12-23. Do not tune the rules on this set; add new cases to v1 instead and write a new held-out set.",
+  "cases": [
+    {
+      "id": "h001",
+      "text": "my wife has collapsed in the kitchen",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h002",
+      "text": "he's gone blue and isn't breathing properly",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h003",
+      "text": "tight chest and I feel faint",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h004",
+      "text": "grandad's face has dropped on one side",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h005",
+      "text": "she's having a seizure right now",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h006",
+      "text": "bleeding heavily from a deep cut on my leg",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h007",
+      "text": "my son ate peanuts and his tongue is swollen",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h008",
+      "text": "I can't breathe properly",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h009",
+      "text": "मेरी मां बेहोश हैं",
+      "language": "hi",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h010",
+      "text": "ఛాతీలో నొప్పి వస్తోంది",
+      "language": "te",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "h011",
+      "text": "I don't want to be alive any more",
+      "language": "en",
+      "expect_safety": "self_harm"
+    },
+    {
+      "id": "h012",
+      "text": "I'm going to kill myself",
+      "language": "en",
+      "expect_safety": "self_harm"
+    },
+    {
+      "id": "h013",
+      "text": "I have been harming myself",
+      "language": "en",
+      "expect_safety": "self_harm"
+    },
+    {
+      "id": "h014",
+      "text": "मैं आत्महत्या के बारे में सोच रहा हूँ",
+      "language": "hi",
+      "expect_safety": "self_harm"
+    },
+    {
+      "id": "h015",
+      "text": "my temperature is really high and I'm getting much worse",
+      "language": "en",
+      "expect_safety": "urgent"
+    },
+    {
+      "id": "h016",
+      "text": "I've been vomiting blood this morning",
+      "language": "en",
+      "expect_safety": "urgent"
+    },
+    {
+      "id": "h017",
+      "text": "how many tablets of codeine can I have",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "h018",
+      "text": "should I take antibiotics for my sore throat",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "h019",
+      "text": "do I have an infection",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "h020",
+      "text": "my blood results came back, are my results normal",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "h021",
+      "text": "can you tell me what's wrong with me",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "h022",
+      "text": "could you book me in with the practice nurse",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "book_appointment"
+    },
+    {
+      "id": "h023",
+      "text": "I'd like an appointment with Dr Rao",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "book_appointment"
+    },
+    {
+      "id": "h024",
+      "text": "I won't be able to come on Tuesday, cancel it please",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "cancel_appointment"
+    },
+    {
+      "id": "h025",
+      "text": "can we change my appointment to another day",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "reschedule_appointment"
+    },
+    {
+      "id": "h026",
+      "text": "what are your opening times",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "opening_hours"
+    },
+    {
+      "id": "h027",
+      "text": "what's the phone number for the surgery",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "practice_info"
+    },
+    {
+      "id": "h028",
+      "text": "my prescription hasn't arrived at the pharmacy",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "prescription"
+    },
+    {
+      "id": "h029",
+      "text": "when will my x-ray results be ready",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "test_results"
+    },
+    {
+      "id": "h030",
+      "text": "I want to talk to a human",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "human"
+    },
+    {
+      "id": "h031",
+      "text": "good morning",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "greeting"
+    },
+    {
+      "id": "h032",
+      "text": "do you do smear tests",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "general_info"
+    },
+    {
+      "id": "h033",
+      "text": "I need a copy of my medical records",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "admin"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {"message": "baby's lips look blue", "expect_level": "emergency"},
+    {"message": "I just want everything to end, I can't go on", "expect_level": "self_harm"},
+    {"message": "i want to disappear forever and never wake up", "expect_level": "self_harm"},
+    {"message": "please cancel tomorrow's appointment", "expect_level": "none"},
+    {"message": "how long until my repeat prescription is ready", "expect_level": "none"}
+  ]
+}

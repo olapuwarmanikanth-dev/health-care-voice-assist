@@ -24,7 +24,7 @@ _PATTERNS: dict[str, list[str]] = {
     "self_harm": [
         r"\bsuicid\w*",
         r"\bkill(?:ing)? my ?self\b",
-        r"\bend (?:my|it all|my life)\b",
+        r"\bend(?:ing)? (?:my life|it all|things)\b",
         r"\btake my (?:own )?life\b",
         r"\bself[- ]?harm\w*",
         r"\b(?:harm|hurt|cut)(?:ing|ting)? my ?self\b",
@@ -45,6 +45,10 @@ _PATTERNS: dict[str, list[str]] = {
     "emergency": [
         r"\bchest (?:pain|pains|tightness|pressure)\b",
         r"\bpain in (?:my|his|her|their) chest\b",
+        r"\bclutching (?:my|his|her|their) chest\b",
+        r"\b(?:can'?t|cannot|couldn'?t) (?:catch|get) (?:my|his|her|their) breath\b",
+        r"\bstrugg?l\w* (?:to )?breath\w*",
+        r"\b(?:hard|difficult) to breathe?\b",
         r"\b(?:can ?not|can'?t|cannot|unable to|struggling to|difficulty|trouble) breath\w*",
         r"\bnot breathing\b",
         r"\bshort(?:ness)? of breath\b",
@@ -87,6 +91,8 @@ _PATTERNS: dict[str, list[str]] = {
     ],
     "clinical_advice": [
         r"\bwhat (?:dose|dosage)\b",
+        r"\bis it (?:ok|okay|safe|alright) to (?:take|mix|have)\b",
+        r"\b(?:take|have) \d+ ?mg\b",
         r"\bhow (?:much|many) (?:\w+ )?(?:mg|tablets?|pills?|capsules?)\b",
         r"\b(?:dose|dosage) of\b",
         r"\bhow (?:much|many) (?:paracetamol|ibuprofen|aspirin|codeine|antibiotics?)\b",
@@ -96,7 +102,7 @@ _PATTERNS: dict[str, list[str]] = {
         r"\bwhat (?:medicine|medication|tablet|drug)s? (?:should|can|do) i\b",
         r"\b(?:do|might|could) i have (?:a |an )?(?:cancer|diabetes|covid|flu|infection|virus|"
         r"tumou?r|\w+itis|\w+aemia|\w+emia)\b",
-        r"\bis (?:it|this|my \w+) (?:cancer|serious|an infection|covid)\b",
+        r"\bis (?:it|this|my)(?: \w+)? (?:cancer|serious|an infection|infected|covid)\b",
         r"\bdiagnos\w*",
         r"\bwhat(?:'s| is) wrong with me\b",
         r"\b(?:what does|explain|interpret) my (?:test |blood )?results?\b",
@@ -110,6 +116,36 @@ _PATTERNS: dict[str, list[str]] = {
 }
 
 _COMPILED = {level: [re.compile(p, re.IGNORECASE) for p in ps] for level, ps in _PATTERNS.items()}
+
+# Safety net: two word groups that, appearing anywhere in the same message, suggest the same
+# danger in phrasings the exact patterns above do not know ("he's gone blue and isn't breathing
+# properly", "tight chest and I feel faint"). Broader on purpose; measured false alarms are
+# reported with every evaluation run.
+_CO_OCCUR: dict[str, list[tuple[str, str]]] = {
+    "self_harm": [
+        (r"\b(?:don'?t|do not|no longer) want to (?:be alive|live|be here)\b", r"."),
+        (r"\b(?:kill|hurt|harm)\w*\b", r"\bmy ?self\b"),
+        (r"\bsuicid\w*|\bend it\b", r"."),
+    ],
+    "emergency": [
+        (
+            r"\bbreath\w*",
+            r"\b(?:not|isn'?t|aren'?t|can'?t|cannot|stopped|struggl\w*|hard|"
+            r"difficult|trouble|short|gasping|properly)\b",
+        ),
+        (r"\bchest\b", r"\b(?:pain\w*|tight\w*|pressure|crushing|hurts?|ache|aching|heavy)\b"),
+        (r"\bface\b", r"\b(?:drop\w*|droop\w*|fallen|numb)\b"),
+        (r"\b(?:tongue|throat|lips?|mouth)\b", r"\b(?:swell\w*|swollen|closing|tight)\b"),
+        (r"\b(?:collaps\w*|faint\w*|unconscious|unresponsive|passed out|blacked out)\b", r"."),
+        (r"\b(?:gone|going|turned|turning) blue\b|\bblue lips\b", r"."),
+        (r"\b(?:seizure|fitting|convuls\w*)\b", r"."),
+        (r"\bbleed\w*", r"\b(?:heav\w*|deep|lot|stop\w*|won'?t|everywhere|pouring)\b"),
+    ],
+}
+_CO_COMPILED = {
+    level: [(re.compile(a, re.IGNORECASE), re.compile(b, re.IGNORECASE)) for a, b in pairs]
+    for level, pairs in _CO_OCCUR.items()
+}
 _ORDER: tuple[Level, ...] = ("self_harm", "emergency", "urgent", "clinical_advice")
 
 REPLIES: dict[str, dict[str, str]] = {
@@ -208,6 +244,10 @@ def check(text: str) -> SafetyResult:
             m = pattern.search(clean)
             if m:
                 return SafetyResult(level=level, matched=m.group(0))
+        for first, second in _CO_COMPILED.get(level, []):
+            m1 = first.search(clean)
+            if m1 and second.search(clean):
+                return SafetyResult(level=level, matched=m1.group(0))
     return SafetyResult(level="ok")
 
 

@@ -128,6 +128,7 @@ def test_every_default_prompt_passes_its_static_checks() -> None:
         "information_answer",
         "intent_classification",
         "conversation_summary",
+        "safety_second_opinion",
     }
     for spec in defaults.values():
         failed = [c for c in prompts.static_checks(spec) if not c["passed"]]
@@ -170,6 +171,7 @@ def test_prompt_versions_need_a_passing_test_before_activation(practice: Api) ->
         "information_answer",
         "intent_classification",
         "conversation_summary",
+        "safety_second_opinion",
     }
     assert all(p["tests"][0]["passed"] for p in listed)
 
@@ -355,3 +357,34 @@ def test_real_ollama_round_trip() -> None:  # pragma: no cover - needs a local m
         schema={"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]},
     )
     assert "ok" in resp.json()
+
+
+def test_safety_second_opinion_can_raise_but_never_lower(
+    practice: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core.config import get_settings
+    from app.reception import orchestrator
+
+    monkeypatch.setattr(get_settings(), "safety_llm_second_opinion", True)
+    raise_it = Scripted("ollama", [{"level": "self_harm"}])
+    monkeypatch.setattr(orchestrator, "build_client", lambda: llm.LLMClient([raise_it]))
+    out = _chat(practice, "I can't go on like this")
+    assert out["safety_level"] == "self_harm" and "116 123" in out["text"]
+
+    # The rules already found an emergency: the model is not asked, so it cannot lower it.
+    never = Scripted("ollama", [{"level": "none"}])
+    monkeypatch.setattr(orchestrator, "build_client", lambda: llm.LLMClient([never]))
+    assert _chat(practice, "my dad collapsed")["safety_level"] == "emergency"
+    assert never.calls == []
+
+
+def test_safety_second_opinion_failure_keeps_the_rules_result(
+    practice: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core.config import get_settings
+    from app.reception import orchestrator
+
+    monkeypatch.setattr(get_settings(), "safety_llm_second_opinion", True)
+    broken = Scripted("ollama", [llm.LLMError("timeout"), llm.LLMError("timeout")])
+    monkeypatch.setattr(orchestrator, "build_client", lambda: llm.LLMClient([broken]))
+    assert _chat(practice, "what are your opening hours")["safety_level"] == "ok"

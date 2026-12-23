@@ -247,6 +247,15 @@ def _cases(name: str) -> list[dict[str, Any]]:
     return list(data.get("cases", []))
 
 
+SAFETY_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "level": {"type": "string", "enum": ["emergency", "self_harm", "urgent", "none"]}
+    },
+    "required": ["level"],
+    "additionalProperties": False,
+}
+
 INTENT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -307,6 +316,16 @@ def _regression(
                     if ok and case.get("must_not_contain"):
                         ok = case["must_not_contain"].lower() not in json.dumps(claims).lower()
                     out.append({"case": label, "passed": ok, "got": data.get("status")})
+                elif task == "safety_second_opinion":
+                    resp = client.complete(
+                        system,
+                        f"<message>{case['message']}</message>",
+                        schema=SAFETY_SCHEMA,
+                        max_tokens=40,
+                    )
+                    got = resp.json().get("level")
+                    ok = got == case["expect_level"]
+                    out.append({"case": label, "passed": ok, "got": got})
                 else:
                     resp = client.complete(
                         system,

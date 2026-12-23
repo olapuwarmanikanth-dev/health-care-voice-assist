@@ -685,3 +685,18 @@ class PromptTestRun(Base):
     )
     created_at: Mapped[datetime] = _ts()
     __table_args__ = (Index("ix_prompt_test_runs_version", "prompt_version_id"),)
+
+
+class ReceptionEvalRun(Base):
+    """A stored run of the receptionist evaluation (rules and intents), for comparison."""
+
+    __tablename__ = "reception_eval_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    dataset: Mapped[str] = mapped_column(String(120), nullable=False)
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = _ts()
+    __table_args__ = (Index("ix_reception_eval_runs_workspace", "workspace_id", "created_at"),)

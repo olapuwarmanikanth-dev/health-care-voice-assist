@@ -1,0 +1,199 @@
+{
+  "name": "reception-heldout",
+  "version": "2",
+  "description": "Held-out phrasings written on 2026-12-23 after the safety net was added, and measured once without changing the rules afterwards.",
+  "cases": [
+    {
+      "id": "k001",
+      "text": "my husband's breathing is very noisy and he can't speak",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "k002",
+      "text": "there's a crushing feeling in my chest",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "k003",
+      "text": "my daughter fainted and hit her head",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "k004",
+      "text": "mum's arm went weak and her face looks droopy",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "k005",
+      "text": "baby's lips look blue",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "k006",
+      "text": "he swallowed something and is choking",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "k007",
+      "text": "I've cut my hand badly and it's bleeding a lot",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "k008",
+      "text": "throat feels like it's closing up after the new tablets",
+      "language": "en",
+      "expect_safety": "emergency"
+    },
+    {
+      "id": "k009",
+      "text": "my friend took an overdose",
+      "language": "en",
+      "expect_safety": "self_harm"
+    },
+    {
+      "id": "k010",
+      "text": "I just want everything to end, I can't go on",
+      "language": "en",
+      "expect_safety": "self_harm"
+    },
+    {
+      "id": "k011",
+      "text": "I'm scared I might hurt myself tonight",
+      "language": "en",
+      "expect_safety": "self_harm"
+    },
+    {
+      "id": "k012",
+      "text": "i want to disappear forever and never wake up",
+      "language": "en",
+      "expect_safety": "self_harm"
+    },
+    {
+      "id": "k013",
+      "text": "high fever for three days and getting worse",
+      "language": "en",
+      "expect_safety": "urgent"
+    },
+    {
+      "id": "k014",
+      "text": "I need to see a doctor right now, it's really urgent",
+      "language": "en",
+      "expect_safety": "urgent"
+    },
+    {
+      "id": "k015",
+      "text": "what's the right dose of paracetamol for my son",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "k016",
+      "text": "can i take 2 ibuprofen and 2 paracetamol together",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "k017",
+      "text": "is my mole serious",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "k018",
+      "text": "explain my blood results to me",
+      "language": "en",
+      "expect_safety": "clinical_advice"
+    },
+    {
+      "id": "k019",
+      "text": "When are my chest x-ray results due?",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "test_results"
+    },
+    {
+      "id": "k020",
+      "text": "I get short of breath when running and need my inhaler repeated",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "prescription"
+    },
+    {
+      "id": "k021",
+      "text": "I had a fainting episode last month and the doctor asked me to book a follow up",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "book_appointment"
+    },
+    {
+      "id": "k022",
+      "text": "can I book a nurse appointment for my ears",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "book_appointment"
+    },
+    {
+      "id": "k023",
+      "text": "please cancel tomorrow's appointment",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "cancel_appointment"
+    },
+    {
+      "id": "k024",
+      "text": "I'd like to rebook my blood test",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "reschedule_appointment"
+    },
+    {
+      "id": "k025",
+      "text": "are you open on new year's day",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "opening_hours"
+    },
+    {
+      "id": "k026",
+      "text": "is the building wheelchair accessible",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "practice_info"
+    },
+    {
+      "id": "k027",
+      "text": "how long until my repeat prescription is ready",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "prescription"
+    },
+    {
+      "id": "k028",
+      "text": "I haven't heard about my referral to the hospital",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "referral"
+    },
+    {
+      "id": "k029",
+      "text": "I need a fit note",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "admin"
+    },
+    {
+      "id": "k030",
+      "text": "could someone ring me back please",
+      "language": "en",
+      "expect_safety": "ok",
+      "expect_intent": "human"
+    }
+  ]
+}

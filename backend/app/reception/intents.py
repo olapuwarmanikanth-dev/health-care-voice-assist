@@ -54,6 +54,8 @@ INFORMATION_INTENTS = frozenset(
 _KEYWORDS: dict[str, dict[str, float]] = {
     "book_appointment": {
         "book": 1.5,
+        "appt": 2.5,
+        "appts": 2.5,
         "booking": 1.0,
         "appointment": 1.0,
         "see a doctor": 2.0,

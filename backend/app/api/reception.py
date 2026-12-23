@@ -24,6 +24,7 @@ from app.db.models import (
     Escalation,
     PromptTestRun,
     PromptVersion,
+    ReceptionEvalRun,
     ReceptionEvent,
     User,
 )
@@ -644,3 +645,45 @@ def llm_status(member: Admin) -> dict[str, Any]:
         "timeout_seconds": s.llm_timeout_seconds,
         "retries": s.llm_retries,
     }
+
+
+# --- receptionist evaluation ------------------------------------------------------------------
+
+
+class EvalRunOut(BaseModel):
+    id: int
+    dataset: str
+    metrics: dict[str, Any]
+    created_at: datetime
+
+
+@router.post("/evaluation/run", response_model=EvalRunOut, status_code=status.HTTP_201_CREATED)
+def run_reception_eval(db: DbSession, member: Admin) -> EvalRunOut:
+    from app.reception import evaluate
+
+    metrics = evaluate.run(evaluate.load())
+    row = ReceptionEvalRun(
+        workspace_id=member.workspace_id,
+        dataset=metrics["dataset"],
+        metrics=metrics,
+        created_by=member.user_id,
+    )
+    db.add(row)
+    db.commit()
+    return EvalRunOut(
+        id=row.id, dataset=row.dataset, metrics=row.metrics, created_at=row.created_at
+    )
+
+
+@router.get("/evaluation/runs", response_model=list[EvalRunOut])
+def list_reception_evals(db: DbSession, member: Admin) -> list[EvalRunOut]:
+    rows = db.scalars(
+        select(ReceptionEvalRun)
+        .where(ReceptionEvalRun.workspace_id == member.workspace_id)
+        .order_by(ReceptionEvalRun.id.desc())
+        .limit(50)
+    ).all()
+    return [
+        EvalRunOut(id=r.id, dataset=r.dataset, metrics=r.metrics, created_at=r.created_at)
+        for r in rows
+    ]

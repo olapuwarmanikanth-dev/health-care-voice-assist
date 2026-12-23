@@ -156,6 +156,8 @@ def _route(ctx: Context, text: str) -> Reply:
 
     # 2. Safety rules: before anything else, no model involved.
     check = safety.check(text)
+    if check.level == "ok":
+        check = _llm_safety(ctx, text, check)
     if check.level != "ok":
         _add_message(ctx.db, ctx.session, "user", text)
         return _safety_reply(ctx, check.level)
@@ -681,3 +683,38 @@ def _uncovered(question: str, passages: list[dict[str, Any]]) -> list[str]:
         if term not in seen and not any(s.startswith(term[:5]) for s in seen if len(term) >= 6):
             missing.append(term)
     return missing
+
+
+def _llm_safety(ctx: Context, text: str, check: safety.SafetyResult) -> safety.SafetyResult:
+    """Optional second opinion. It can only raise the level; any error keeps the rules' result."""
+    if not get_settings().safety_llm_second_opinion:
+        return check
+    client = build_client()
+    if not client.configured:
+        return check
+    system = prompts.system_prompt(
+        ctx.db, ctx.workspace.id, "safety_second_opinion", practice=ctx.workspace.name
+    )
+    try:
+        resp = client.complete(
+            system, f"<message>{text}</message>", schema=prompts.SAFETY_SCHEMA, max_tokens=40
+        )
+        level = str(resp.json()["level"])
+    except (LLMError, KeyError, TypeError):
+        return check
+    ctx.db.add(
+        UsageRecord(
+            workspace_id=ctx.workspace.id,
+            kind="classify",
+            provider=resp.provider,
+            model=resp.model,
+            input_tokens=resp.input_tokens,
+            output_tokens=resp.output_tokens,
+        )
+    )
+    # Only life-risk levels: measured on heldout-v2, the local model called 5 of 12 routine
+    # messages "urgent" (docs/HEALTHCARE_SAFETY.md), while the rules already caught every
+    # urgent case.
+    if level in ("emergency", "self_harm"):
+        return safety.SafetyResult(level=level, matched="model second opinion")  # type: ignore[arg-type]
+    return check
