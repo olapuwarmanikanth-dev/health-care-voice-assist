@@ -63,12 +63,17 @@ def cmd_worker(args: argparse.Namespace) -> int:
 
 def cmd_purge(_: argparse.Namespace) -> int:
     from app.db.session import get_sessionmaker
-    from app.services.retention import purge_conversations
+    from app.services.retention import purge_conversations, purge_reception
 
     with get_sessionmaker()() as db:
         deleted = purge_conversations(db)
+        reception = purge_reception(db)
         db.commit()
-    print(f"purged {sum(deleted.values())} conversation(s) in {len(deleted)} workspace(s)")
+    print(
+        f"purged {sum(deleted.values())} conversation(s) in {len(deleted)} workspace(s), "
+        f"{reception['sessions']} expired session memories, "
+        f"{reception['escalations']} resolved escalation(s) past retention"
+    )
     return 0
 
 

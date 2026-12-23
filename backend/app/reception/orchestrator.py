@@ -604,7 +604,10 @@ def _llm_intent(ctx: Context, text: str, result: intents.IntentResult) -> intent
     )
     try:
         resp = client.complete(
-            system, f"<message>{text}</message>", schema=prompts.INTENT_SCHEMA, max_tokens=60
+            system,
+            f"<message>{prompts.quote(text)}</message>",
+            schema=prompts.INTENT_SCHEMA,
+            max_tokens=60,
         )
         data = resp.json()
         intent, confidence = str(data["intent"]), float(data["confidence"])
@@ -697,7 +700,10 @@ def _llm_safety(ctx: Context, text: str, check: safety.SafetyResult) -> safety.S
     )
     try:
         resp = client.complete(
-            system, f"<message>{text}</message>", schema=prompts.SAFETY_SCHEMA, max_tokens=40
+            system,
+            f"<message>{prompts.quote(text)}</message>",
+            schema=prompts.SAFETY_SCHEMA,
+            max_tokens=40,
         )
         level = str(resp.json()["level"])
     except (LLMError, KeyError, TypeError):

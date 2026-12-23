@@ -19,6 +19,12 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
     ),
     (re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"), "[EMAIL]"),
     (re.compile(r"\b(?:\d[ -]?){13,19}\b"), "[CARD]"),
+    # UK health identifiers and contact details (CareDesk): NHS number (3-3-4 digits), UK
+    # phone numbers, postcodes, and day/month/year dates such as a date of birth.
+    (re.compile(r"\b\d{3}[ -]?\d{3}[ -]?\d{4}\b"), "[NHS_NUMBER_OR_PHONE]"),
+    (re.compile(r"(?<![\d+])\b0\d{3,4}[ ]?\d{3}[ ]?\d{3,4}\b"), "[PHONE]"),
+    (re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b"), "[POSTCODE]"),
+    (re.compile(r"\b\d{1,2}[/.]\d{1,2}[/.](?:19|20)\d{2}\b"), "[DATE]"),
     # Phones: international (+...), (555) 010-2233, or 555-010-2233. Dates and IDs are left alone.
     (
         re.compile(

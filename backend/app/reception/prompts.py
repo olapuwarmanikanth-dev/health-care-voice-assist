@@ -70,6 +70,12 @@ def load_defaults(directory: Path = PROMPTS_DIR) -> dict[str, PromptSpec]:
     return {s.name: s for s in specs}
 
 
+def quote(text: str) -> str:
+    """Escape patient text before it goes inside <message> or <conversation> tags, so it
+    cannot close the tag and pose as instructions."""
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def placeholders(body: str) -> set[str]:
     return {f for _, f, _, _ in string.Formatter().parse(body) if f}
 

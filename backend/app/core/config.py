@@ -95,6 +95,7 @@ class Settings(BaseSettings):
     reception_max_message_chars: int = Field(default=1000, ge=10, le=5000)
     reception_per_minute: int = Field(default=30, ge=1, le=1000)
     booking_horizon_days: int = Field(default=14, ge=1, le=90)
+    escalation_retention_days: int | None = Field(default=90, ge=1)  # resolved ones only
 
     # Provider-independent LLM layer (app/llm.py). Empty list = no model; everything still
     # works with the deterministic rules and the extractive answerer.

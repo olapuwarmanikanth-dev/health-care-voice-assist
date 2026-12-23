@@ -43,3 +43,23 @@ def purge_conversations(db: Session, now: datetime | None = None) -> dict[int, i
         )
         out[ws.id] = count
     return out
+
+
+def purge_reception(db: Session, now: datetime | None = None) -> dict[str, int]:
+    """Forget expired session memory and delete resolved escalations past their retention."""
+    from app.db.models import Escalation
+    from app.reception.memory import purge_expired
+
+    now = now or datetime.now(UTC)
+    sessions = purge_expired(db)
+    escalations = 0
+    days = get_settings().escalation_retention_days
+    if days is not None:
+        result = db.execute(
+            delete(Escalation).where(
+                Escalation.status == "resolved",
+                Escalation.resolved_at < now - timedelta(days=days),
+            )
+        )
+        escalations = int(result.rowcount or 0)  # type: ignore[attr-defined]
+    return {"sessions": sessions, "escalations": escalations}

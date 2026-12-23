@@ -88,7 +88,8 @@ def _ai_summary(db: Session, session: ReceptionSession) -> str | None:
         .limit(8)
     ).all()
     convo = "\n".join(
-        f"{'patient' if r == 'user' else 'assistant'}: {c[:400]}" for r, c in reversed(rows)
+        f"{'patient' if r == 'user' else 'assistant'}: {prompts.quote(c[:400])}"
+        for r, c in reversed(rows)
     )
     system = prompts.system_prompt(
         db, session.workspace_id, "conversation_summary", practice="the practice"
