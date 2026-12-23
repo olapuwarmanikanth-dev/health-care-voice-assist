@@ -87,7 +87,11 @@ export function ReceptionChatPage() {
   const t = UI[lang];
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView?.({ block: "end" }), [turns]);
+  // A block body on purpose: Chrome's scrollIntoView can return a Promise, and an effect must
+  // return only a cleanup function or nothing.
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: "end" });
+  }, [turns]);
   useEffect(() => () => stopSpeaking(), []);
 
   async function send(message: string, channel: "text" | "voice" = "text") {

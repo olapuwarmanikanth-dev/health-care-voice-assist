@@ -17,7 +17,9 @@ RUN pip install -c requirements.lock ".[ai]"
 
 COPY backend/alembic ./alembic
 COPY backend/alembic.ini backend/docker-entrypoint.sh ./
+COPY backend/prompts ./prompts
 COPY sample_data/knowledge_pack /srv/sample_data/knowledge_pack
+COPY sample_data/gp_practice /srv/sample_data/gp_practice
 COPY eval/sets /srv/eval/sets
 
 ARG GIT_SHA=""
