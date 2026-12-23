@@ -164,6 +164,9 @@ def seed_all(demo_password: str | None = None) -> None:
         from app.evaluation import SETS_DIR, load_set
 
         load_set(db, workspaces["quillmoor"].id, SETS_DIR / "quillmoor-v1.json")
+        from app.reception.demo_data import seed_practice
+
+        seed_practice(db, _password(demo_password))  # CareDesk demo GP practice (fictional)
         db.commit()
     processed = drain(maker)  # index now, so the demo works without a running worker
     logger.info("seed complete")

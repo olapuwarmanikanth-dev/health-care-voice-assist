@@ -89,6 +89,13 @@ class Settings(BaseSettings):
     demo_password: SecretStr | None = None
     log_level: str = "INFO"
 
+    # Receptionist (CareDesk)
+    practice_timezone: str = "Europe/London"
+    reception_session_minutes: int = Field(default=30, ge=5, le=24 * 60)
+    reception_max_message_chars: int = Field(default=1000, ge=10, le=5000)
+    reception_per_minute: int = Field(default=30, ge=1, le=1000)
+    booking_horizon_days: int = Field(default=14, ge=1, le=90)
+
     @field_validator("database_url", "test_database_url")
     @classmethod
     def _psycopg_driver(cls, url: str | None) -> str | None:

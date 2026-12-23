@@ -489,3 +489,146 @@ class AuditEvent(Base):
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = _ts()
     __table_args__ = (Index("ix_audit_events_workspace_created", "workspace_id", "created_at"),)
+
+
+# --- Receptionist (CareDesk) ----------------------------------------------------------------
+# Roles are mapped, not renamed: admin = practice manager, editor = receptionist,
+# reader = patient (docs/receptionist/IMPLEMENTATION_PLAN.md).
+
+RECEPTION_LANGUAGES = ("en", "hi", "te")
+DEPARTMENTS = ("gp", "nurse", "blood_test", "pharmacist")
+APPOINTMENT_STATUSES = ("requested", "confirmed", "rejected", "cancelled")
+ACTIVE_APPOINTMENT_STATUSES = ("requested", "confirmed")
+ESCALATION_REASONS = (
+    "safety_emergency",
+    "safety_self_harm",
+    "safety_urgent",
+    "patient_request",
+    "low_confidence",
+    "no_evidence",
+    "appointment_issue",
+)
+ESCALATION_PRIORITIES = ("emergency", "high", "normal")
+ESCALATION_STATUSES = ("open", "in_progress", "resolved")
+
+
+class ReceptionSession(Base):
+    """Short-lived conversation memory: slots being filled, language, a running summary.
+
+    Not a patient record. It expires (``expires_at``) and the patient can delete it.
+    """
+
+    __tablename__ = "reception_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    conversation_id: Mapped[int | None] = mapped_column(
+        ForeignKey("conversations.id", ondelete="SET NULL"), nullable=True
+    )
+    language: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
+    state: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = _ts()
+    updated_at: Mapped[datetime] = _ts()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    __table_args__ = (
+        CheckConstraint(_in("language", RECEPTION_LANGUAGES), name="language"),
+        Index("ix_reception_sessions_workspace_user", "workspace_id", "user_id"),
+        Index("ix_reception_sessions_expires_at", "expires_at"),
+    )
+
+
+class ReceptionEvent(Base):
+    """One row per handled message, for metrics. Holds no message text."""
+
+    __tablename__ = "reception_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    session_id: Mapped[int | None] = mapped_column(
+        ForeignKey("reception_sessions.id", ondelete="SET NULL"), nullable=True
+    )
+    channel: Mapped[str] = mapped_column(String(8), nullable=False, default="text")
+    language: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
+    intent: Mapped[str] = mapped_column(String(32), nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    safety_level: Mapped[str] = mapped_column(String(32), nullable=False, default="ok")
+    outcome: Mapped[str] = mapped_column(String(32), nullable=False)
+    latency_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = _ts()
+    __table_args__ = (
+        CheckConstraint(_in("channel", ("text", "voice")), name="channel"),
+        Index("ix_reception_events_workspace_created", "workspace_id", "created_at"),
+    )
+
+
+class Escalation(Base):
+    __tablename__ = "escalations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    session_id: Mapped[int | None] = mapped_column(
+        ForeignKey("reception_sessions.id", ondelete="SET NULL"), nullable=True
+    )
+    patient_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    reason: Mapped[str] = mapped_column(String(32), nullable=False)
+    priority: Mapped[str] = mapped_column(String(16), nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="open")
+    assigned_to: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    resolution_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = _ts()
+    resolved_at: Mapped[datetime | None] = _ts(nullable=True)
+    __table_args__ = (
+        CheckConstraint(_in("reason", ESCALATION_REASONS), name="reason"),
+        CheckConstraint(_in("priority", ESCALATION_PRIORITIES), name="priority"),
+        CheckConstraint(_in("status", ESCALATION_STATUSES), name="status"),
+        Index("ix_escalations_workspace_status", "workspace_id", "status"),
+    )
+
+
+class AppointmentSlot(Base):
+    __tablename__ = "appointment_slots"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    department: Mapped[str] = mapped_column(String(16), nullable=False)
+    clinician: Mapped[str] = mapped_column(String(80), nullable=False)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    duration_min: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
+    is_open: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = _ts()
+    __table_args__ = (
+        CheckConstraint(_in("department", DEPARTMENTS), name="department"),
+        CheckConstraint("duration_min BETWEEN 5 AND 120", name="duration"),
+        UniqueConstraint("workspace_id", "clinician", "starts_at", name="uq_slot_clinician_time"),
+        Index("ix_appointment_slots_lookup", "workspace_id", "department", "starts_at"),
+    )
+
+
+class Appointment(Base):
+    __tablename__ = "appointments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reference: Mapped[str] = mapped_column(String(16), nullable=False, unique=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    patient_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    slot_id: Mapped[int] = mapped_column(ForeignKey("appointment_slots.id", ondelete="RESTRICT"))
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="requested")
+    rescheduled_from: Mapped[int | None] = mapped_column(
+        ForeignKey("appointments.id", ondelete="SET NULL"), nullable=True
+    )
+    decided_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    decision_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[datetime] = _ts()
+    updated_at: Mapped[datetime] = _ts()
+    __table_args__ = (
+        CheckConstraint(_in("status", APPOINTMENT_STATUSES), name="status"),
+        # One active booking per slot, enforced by the database even under concurrent requests.
+        Index(
+            "uq_appointments_active_slot",
+            "slot_id",
+            unique=True,
+            postgresql_where=sa_text("status IN ('requested', 'confirmed')"),
+        ),
+        Index("ix_appointments_workspace_patient", "workspace_id", "patient_id"),
+    )
