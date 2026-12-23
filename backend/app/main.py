@@ -32,7 +32,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
     app = FastAPI(
-        title="Enterprise RAG Knowledge Platform",
+        title="CareDesk AI Receptionist",
         version="0.1.0",
         description=(
             "Portfolio project. Answers come only from workspace documents, with citations. "

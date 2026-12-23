@@ -76,7 +76,7 @@ export function LoginPage() {
 
   const intro = (
     <>
-      <h1 id="login-title">Knowledge Assistant</h1>
+      <h1 id="login-title">CareDesk</h1>
         <p className="muted small">
           Ask questions about your workspace&apos;s documents and get answers that cite the page they
           come from, or a clear &quot;not enough evidence&quot;. Sample documents are fictional.

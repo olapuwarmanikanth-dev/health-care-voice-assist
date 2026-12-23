@@ -4,6 +4,8 @@
 ![TypeScript](https://img.shields.io/badge/typescript-strict-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+> 📘 **[Project guide](docs/PROJECT_GUIDE.md)**: what it does, how it works, every feature, and how to make your own copy for your requirements, on one page.
+
 CareDesk is an AI receptionist for a fictional GP practice. Patients can type or speak in **English, Hindi or Telugu**. It can:
 
 - book, change and cancel appointment **requests**. A receptionist confirms or rejects each one.
