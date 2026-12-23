@@ -46,7 +46,7 @@ class Chat:
             body["session_id"] = self.session_id
         r = self.api.client.post("/api/v1/reception/message", json=body, headers=self.headers)
         assert r.status_code == 200, r.text
-        out = r.json()
+        out: dict[str, Any] = r.json()
         self.session_id = out["session_id"]
         return out
 

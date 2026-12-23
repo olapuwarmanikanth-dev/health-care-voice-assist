@@ -24,7 +24,8 @@ class Scripted:
     """Returns queued replies; an Exception in the queue is raised."""
 
     def __init__(self, name: str, replies: list[Any], model: str = "scripted") -> None:
-        self.name, self.model, self.replies, self.calls = name, model, list(replies), []
+        self.name, self.model, self.replies = name, model, list(replies)
+        self.calls: list[dict[str, Any]] = []
 
     def complete(
         self, system: str, user: str, *, schema: dict[str, Any] | None, max_tokens: int
@@ -263,7 +264,8 @@ def _chat(api: Api, text: str) -> dict[str, Any]:
         "/api/v1/reception/message", json={"text": text}, headers=api.login(PATIENT, "riverside")
     )
     assert r.status_code == 200, r.text
-    return r.json()
+    out: dict[str, Any] = r.json()
+    return out
 
 
 def test_unsure_rules_ask_the_model_and_record_usage(
