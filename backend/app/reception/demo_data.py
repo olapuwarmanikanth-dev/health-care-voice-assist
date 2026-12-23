@@ -7,6 +7,7 @@ this project.
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -105,3 +106,47 @@ def add_slots(db: Session, workspace_id: int, *, start: date, days: int) -> int:
                     at += timedelta(minutes=minutes)
     db.flush()
     return added
+
+
+PACK_DIR = Path(__file__).resolve().parents[3] / "sample_data" / "gp_practice"
+PRACTICE_DOCS = [
+    # file, title (all patients may read them)
+    ("opening-hours.md", "Opening Hours"),
+    ("appointments-policy.md", "Appointments Policy"),
+    ("prescriptions.md", "Repeat Prescriptions"),
+    ("test-results.md", "Test Results"),
+    ("referrals.md", "Referrals"),
+    ("contact-and-registration.md", "Contact and Registration"),
+    ("clinics-and-services.md", "Clinics and Services"),
+    ("admin-requests.txt", "Administrative Requests"),
+]
+
+
+def seed_practice_documents(db: Session, ws: Workspace) -> int:
+    """Queue the practice's approved documents once; returns how many were queued."""
+    from app.db.models import Document
+    from app.ingest import service as ingest
+
+    manager = db.scalar(select(User).where(User.email == PRACTICE_USERS[0][0]))
+    assert manager is not None
+    queued = 0
+    for filename, title in PRACTICE_DOCS:
+        exists = db.scalar(
+            select(Document.id).where(
+                Document.workspace_id == ws.id,
+                Document.title == title,
+                Document.deleted_at.is_(None),
+            )
+        )
+        if exists is not None:
+            continue
+        ingest.upload_document(
+            db,
+            workspace_id=ws.id,
+            user_id=manager.id,
+            upload=ingest.Upload(filename=filename, data=(PACK_DIR / filename).read_bytes()),
+            title=title,
+            access_level="all_members",
+        )
+        queued += 1
+    return queued

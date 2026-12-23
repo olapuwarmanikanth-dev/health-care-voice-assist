@@ -286,7 +286,7 @@ def _information(ctx: Context, text: str, result: intents.IntentResult) -> Reply
         options=AskOptions(),
         answerer=answerer,
     )
-    if out.status == "answered" and out.answer.strip():
+    if out.status == "answered" and out.answer.strip() and not _uncovered(text, out.passages):
         note = "" if answerer is not None else t("info_language_note", ctx.language)
         body = note + out.answer
         return _reply(ctx, body, "info", result.intent, result.confidence, citations=out.citations)
@@ -623,3 +623,61 @@ def _llm_intent(ctx: Context, text: str, result: intents.IntentResult) -> intent
     return intents.IntentResult(
         intent, round(min(confidence, 0.9), 3), ["llm"], result.entities, result.scores
     )
+
+
+# Words that say what kind of question it is, not what it is about.
+_QUESTION_WORDS = frozenset(
+    {
+        "please",
+        "tell",
+        "know",
+        "need",
+        "want",
+        "like",
+        "get",
+        "help",
+        "surgery",
+        "practice",
+        "time",
+        "times",
+        "day",
+        "days",
+        "much",
+        "long",
+        "many",
+        "anything",
+        "information",
+        "info",
+        "there",
+        "today",
+        "tomorrow",
+        "ask",
+        "find",
+        "out",
+        "hi",
+        "hello",
+        "thanks",
+    }
+)
+
+
+def _uncovered(question: str, passages: list[dict[str, Any]]) -> list[str]:
+    """Question words that appear in none of the retrieved passages.
+
+    The extractive answerer quotes the best-matching sentences, so "opening hours for the
+    dentist" would quote the surgery's hours. If a content word of the question is missing
+    from every passage, the documents do not cover the question: hand over instead.
+    """
+    from app.answering.extractive import terms
+
+    seen: set[str] = set()
+    for p in passages:
+        seen.update(terms(str(p.get("text", ""))))
+        seen.update(terms(str(p.get("document_title", ""))))
+    missing = []
+    for term in terms(question):
+        if term in _QUESTION_WORDS or len(term) < 3 or term.isdigit():
+            continue
+        if term not in seen and not any(s.startswith(term[:5]) for s in seen if len(term) >= 6):
+            missing.append(term)
+    return missing

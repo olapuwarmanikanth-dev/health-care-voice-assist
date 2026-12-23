@@ -164,14 +164,20 @@ def seed_all(demo_password: str | None = None) -> None:
         from app.evaluation import SETS_DIR, load_set
 
         load_set(db, workspaces["quillmoor"].id, SETS_DIR / "quillmoor-v1.json")
-        from app.reception.demo_data import seed_practice
+        from app.reception.demo_data import seed_practice, seed_practice_documents
+        from app.reception.prompts import sync_defaults
 
-        seed_practice(db, _password(demo_password))  # CareDesk demo GP practice (fictional)
+        # CareDesk demo GP practice (fictional): users, slots, documents, prompts, eval set.
+        practice = seed_practice(db, _password(demo_password))
+        queued += seed_practice_documents(db, practice)
+        sync_defaults(db, practice.id)
+        load_set(db, practice.id, SETS_DIR / "riverside-v1.json")
         db.commit()
     processed = drain(maker)  # index now, so the demo works without a running worker
     logger.info("seed complete")
     print(
-        f"seed complete: 2 workspaces, 4 demo users, {queued} document(s) queued, "
+        f"seed complete: 3 workspaces (one demo GP practice), 8 demo users, "
+        f"{queued} document(s) queued, "
         f"{processed} ingestion job(s) processed"
     )
 
